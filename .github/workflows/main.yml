@@ -83,7 +83,7 @@ jobs:
 
       - name: Save test report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@v7
         with:
           name: test-report-${{ matrix.os }}
           path: reports/test-results.xml
@@ -100,7 +100,7 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - name: Download test reports
-        uses: actions/download-artifact@v8.0.2
+        uses: actions/download-artifact@v8
         with:
           pattern: test-report-*
           path: received-report
@@ -109,3 +109,11 @@ jobs:
         run: |
           test -s received-report/test-report-ubuntu-24.04/test-results.xml
           test -s received-report/test-report-ubuntu-26.04/test-results.xml
+
+  ci:
+    name: CI status
+    needs: [lint, test]
+    runs-on: ubuntu-26.04
+    steps:
+      - name: All checks passed
+        run: echo 'Lint and matrix tests passed'
