@@ -1,44 +1,50 @@
 name: CI
 
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
+on: [push, pull_request, workflow_dispatch]
 
 env:
-  CHECK_LABEL: default-label
+  CHECK_LABEL: training
 
 jobs:
-  check:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.4.0
-      - uses: jdx/mise-action@v2.4.4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Print workflow env
-        run: echo "CHECK_LABEL=$CHECK_LABEL, GITHUB_WORKFLOW=$GITHUB_WORKFLOW"
+      - name: Show workflow values
+        run: |
+          printf '%s\n' "$CHECK_LABEL"
+          printf '%s\n' "$GITHUB_WORKFLOW"
 
-      - name: Override CHECK_LABEL
+      - name: Show step value
         env:
-          CHECK_LABEL: custom-step-label
-        run: echo "Inside override: CHECK_LABEL=$CHECK_LABEL"
+          CHECK_LABEL: local-step
+        run: printf '%s\n' "$CHECK_LABEL"
 
-      - name: Print CHECK_LABEL after override
-        run: echo "Outside override: CHECK_LABEL=$CHECK_LABEL"
+      - name: Show workflow value again
+        run: printf '%s\n' "$CHECK_LABEL"
 
-      - name: Manual run check
-        if: github.event_name == 'workflow_dispatch'
-        run: echo "This workflow was triggered manually via workflow_dispatch"
-
-      - name: Print CI_LABEL variable
+      - name: Manual run information
+        if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
-          CI_LABEL: ${{ vars.CI_LABEL || 'training' }}
-        run: echo "CI_LABEL=$CI_LABEL"
+          LABEL: ${{ vars.CI_LABEL || 'training' }}
+        run: |
+          echo 'This step was requested manually'
+          printf '%s\n' "$LABEL"
 
-      - run: mise run setup
-      - run: mise run lint
-      - run: mise run test
+      - name: Setup mise
+        uses: jdx/mise-action@v2
 
-      - name: Test failure diagnostics
+      - name: Install dependencies
+        run: mise run setup
+
+      - name: Lint
+        run: mise run lint
+
+      - name: Test
+        run: mise run test
+
+      - name: Explain failure
         if: ${{ failure() }}
-        run: echo "Tests or previous step failed! Check test output above."
+        run: echo 'A check failed. Open the first failed step and inspect its log.'
