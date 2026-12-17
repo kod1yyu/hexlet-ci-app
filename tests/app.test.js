@@ -1,6 +1,13 @@
-import { expect, test } from 'vitest'
-import strapi from '../src/index.js'
+const { setupStrapi, cleanupStrapi } = require("./helpers/strapi.js");
 
-test('strapi config is defined', () => {
-  expect(strapi).toBeUndefined()
-})
+beforeAll(async () => {
+  await setupStrapi();
+});
+
+afterAll(async () => {
+  await cleanupStrapi();
+});
+
+it("strapi is defined", () => {
+  expect(strapi).toBeDefined(); // eslint-disable-line
+});
