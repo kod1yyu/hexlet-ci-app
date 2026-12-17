@@ -7,10 +7,10 @@ env:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Show workflow values
         run: |
@@ -34,7 +34,7 @@ jobs:
           printf '%s\n' "$LABEL"
 
       - name: Setup mise
-        uses: jdx/mise-action@v2
+        uses: jdx/mise-action@v5
 
       - name: Install dependencies
         run: mise run setup
@@ -50,16 +50,13 @@ jobs:
         run: echo 'A check failed. Open the first failed step and inspect its log.'
 
   parallel-demo:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
       - run: mise run setup
-      - name: Run lint and test in parallel
-        run: |
-          mise run lint &
-          pid_lint=$!
-          mise run test &
-          pid_test=$!
-          wait $pid_lint
-          wait $pid_test
+      - parallel:
+          - name: Lint
+            run: mise run lint
+          - name: Test
+            run: mise run test
