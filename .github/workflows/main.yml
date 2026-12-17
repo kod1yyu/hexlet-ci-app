@@ -7,10 +7,10 @@ env:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Show workflow values
         run: |
@@ -34,7 +34,7 @@ jobs:
           printf '%s\n' "$LABEL"
 
       - name: Setup mise
-        uses: jdx/mise-action@v2
+        uses: jdx/mise-action@v5.6.2
 
       - name: Install dependencies
         run: mise run setup
